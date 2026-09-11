@@ -27,6 +27,7 @@ async function bootstrap() {
     .addServer('https://api.nest-arch.com', 'Production Server')
     .addTag('Auth', 'Endpoin untuk registrasi dan autentikasi')
     .addTag('Category', 'Endpoint terkait kategori')
+    .addTag('Author', 'Endpoint terkait author')
     .addTag('File', 'Endpoint terkait file')
     .addTag('System', 'Endpoint terkait system')
     .addBearerAuth(

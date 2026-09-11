@@ -58,7 +58,7 @@ export class CategoryController {
   async createCategory(@Body() categoryDto: CreateCategoryDto) {
     const data = await this.categoryUseCase.createCategory(categoryDto);
     const responseOk: HttpOkDto<Category> = {
-      message: 'Kategori berhasil didapatkan',
+      message: 'Kategori berhasil ditambahkan',
       data,
     };
 
@@ -70,7 +70,7 @@ export class CategoryController {
   @ApiOkResponse({ type: CategoriesResponseDto })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
   async getAllCategories() {
-    const data = await this.categoryUseCase.getAllCategory();
+    const data = await this.categoryUseCase.getAllCategories();
     const responseOk: HttpOkDto<Category[]> = {
       message: 'Daftar kategori berhasil didapatkan',
       data,
@@ -87,6 +87,8 @@ export class CategoryController {
   @ApiBadRequestResponse({ description: 'Validasi gagal' })
   @ApiNotFoundResponse({ description: 'Data tidak ditemukan' })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
   async updateCategory(
     @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
     @Body(new ZodValidationPipe(updateCategorySchema))
@@ -109,6 +111,8 @@ export class CategoryController {
   @ApiNotFoundResponse({ description: 'Data tidak ditemukan' })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
   @ApiParam({ name: 'id', example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9' })
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
   async deleteCategory(
     @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
   ) {

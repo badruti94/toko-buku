@@ -16,7 +16,7 @@ export class CategoryUseCase {
     return await this.categoryRepository.create(category);
   }
 
-  async getAllCategory() {
+  async getAllCategories() {
     return await this.categoryRepository.get();
   }
 

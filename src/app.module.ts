@@ -19,6 +19,8 @@ import { WalletPakasir } from './Infrastructures/service/wallet-pakasir';
 import { HttpModule } from '@nestjs/axios';
 import { CategoryTypeOrmEntity } from './Infrastructures/entities/category.entity';
 import { CategoryModule } from './Infrastructures/modules/category.module';
+import { AuthorTypeOrmEntity } from './Infrastructures/entities/author.entity';
+import { AuthorModule } from './Infrastructures/modules/author.module';
 
 @Module({
   imports: [
@@ -68,6 +70,7 @@ import { CategoryModule } from './Infrastructures/modules/category.module';
           UserTypeOrmEntity,
           RefreshTypeOrmEntity,
           CategoryTypeOrmEntity,
+          AuthorTypeOrmEntity,
         ],
       }),
     }),
@@ -88,6 +91,7 @@ import { CategoryModule } from './Infrastructures/modules/category.module';
     FileModule,
     HttpModule,
     CategoryModule,
+    AuthorModule,
   ],
   providers: [
     {
