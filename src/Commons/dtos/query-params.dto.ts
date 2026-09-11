@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class PaginationQueryParams {
   @ApiProperty({ example: 1 })
@@ -6,4 +6,36 @@ export class PaginationQueryParams {
 
   @ApiProperty({ example: 10 })
   limit: number;
+}
+
+export class QueryParams {
+  @ApiProperty({ example: 1 })
+  page: number;
+
+  @ApiProperty({ example: 10 })
+  limit: number;
+
+  @ApiPropertyOptional({ example: 'title:asc' })
+  sort: string;
+
+  @ApiPropertyOptional({ example: 'frankenstein' })
+  search: string;
+
+  @ApiPropertyOptional({ enum: ['title', 'category', 'author'] })
+  searchField: string;
+}
+
+export class BookQueryParams extends QueryParams {
+  @ApiPropertyOptional({ example: 100 })
+  minPrice: number;
+
+  @ApiPropertyOptional({ example: 1000 })
+  maxPrice: number;
+}
+
+export class OrderQueryParams extends QueryParams {
+  @ApiPropertyOptional({
+    enum: ['pending', 'completed'],
+  })
+  payment_status: string;
 }

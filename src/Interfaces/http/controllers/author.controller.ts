@@ -112,7 +112,6 @@ export class AuthorController {
   @ApiOperation({ summary: 'Menghapus author' })
   @ApiBearerAuth('JWT-auth')
   @ApiParam({ name: 'id', example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9' })
-  @ApiOkResponse({ type: AuthorResponseDto })
   @ApiBearerAuth('JWT-auth')
   @ApiParam({ name: 'id', example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9' })
   @ApiOkResponse({ type: AuthorResponseDto })

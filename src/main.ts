@@ -28,6 +28,7 @@ async function bootstrap() {
     .addTag('Auth', 'Endpoin untuk registrasi dan autentikasi')
     .addTag('Category', 'Endpoint terkait kategori')
     .addTag('Author', 'Endpoint terkait author')
+    .addTag('Book', 'Endpoint terkait buku')
     .addTag('File', 'Endpoint terkait file')
     .addTag('System', 'Endpoint terkait system')
     .addBearerAuth(

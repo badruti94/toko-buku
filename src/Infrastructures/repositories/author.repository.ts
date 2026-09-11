@@ -71,7 +71,10 @@ export class AuthorRepository extends AbstractAuthorRepository {
   }
 
   async getById(id: string): Promise<Author | null> {
-    return await this.authorModel.findOneBy({ id });
+    const author = await this.authorModel.findOneBy({ id });
+    if (!author) throw new NotFoundException('Author tidak ditemukan');
+
+    return author;
   }
 
   async update(id: string, author: Author): Promise<Author | null> {
