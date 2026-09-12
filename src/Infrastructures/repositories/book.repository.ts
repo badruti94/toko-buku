@@ -117,7 +117,14 @@ export class BookRepository extends AbstractBookRepository {
 
   async getDetailById(id: string): Promise<BookResult> {
     const sql = `
-    SELECT b.*, c.name as category, a.name as author
+    SELECT 
+    b.title, 
+    b.description, 
+    b.price, 
+    b.page, 
+    b.year, 
+    b.cover_url,
+    c.name as category, a.name as author
     FROM books b
     JOIN categories c ON b.category_id = c.id
     JOIN authors a ON b.author_id = a.id

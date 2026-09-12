@@ -7,6 +7,7 @@ import {
   Post,
   Put,
   Query,
+  Request,
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
@@ -26,12 +27,15 @@ import {
   BookDetailResponseDto,
   BookPaginationResponseDto,
   BookResponseDto,
+  BookUrlResponseDto,
   CreateBookDto,
+  IsBoughtResponseDto,
   UpdateBookDto,
 } from 'src/Aplications/dto/book.dto';
 import { BookUseCase } from 'src/Aplications/use_case/book.usecase';
 import { Roles } from 'src/Commons/decorators/roles.decorator';
 import { BookQueryParams } from 'src/Commons/dtos/query-params.dto';
+import type { RequestWithUser } from 'src/Commons/interface/auth';
 import { BookResult, BooksResult } from 'src/Commons/interface/book';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
 import { Book } from 'src/Domains/entities/book.entitiy';
@@ -108,6 +112,29 @@ export class BookController {
     return responseOk;
   }
 
+  @Get(':id/file-url')
+  @ApiOperation({ summary: 'Mendapatkan url file buku' })
+  @ApiBearerAuth('JWT-auth')
+  @ApiParam({ name: 'id', example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9' })
+  @ApiOkResponse({ type: BookUrlResponseDto })
+  @ApiBadRequestResponse({ description: 'Validasi gagal' })
+  @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @Roles(['user'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  async getFileUrl(
+    @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
+    @Request() request: RequestWithUser,
+  ) {
+    const userId = request.user?.id as string;
+    const data = await this.bookUseCase.getBookUrl(userId, id);
+    const responseOk: HttpOkDto<string> = {
+      message: 'Berhasil mendapatkan link url file buku',
+      data,
+    };
+
+    return responseOk;
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Mengubah buku' })
   @ApiBearerAuth('JWT-auth')
@@ -139,12 +166,40 @@ export class BookController {
   @ApiBadRequestResponse({ description: 'Validasi gagal' })
   @ApiNotFoundResponse({ description: 'Data tidak ditemukan' })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
   async deleteBook(
     @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
   ) {
     const data = await this.bookUseCase.deleteBook(id);
     const responseOk: HttpOkDto<Book | null> = {
       message: 'Buku berhasil dihapus',
+      data,
+    };
+
+    return responseOk;
+  }
+
+  @Get(':id/is-bought')
+  @ApiOperation({ summary: 'Mengecek apakah buku sudah dibeli oleh user' })
+  @ApiBearerAuth('JWT-auth')
+  @ApiParam({
+    name: 'id',
+    example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9',
+  })
+  @ApiOkResponse({ type: IsBoughtResponseDto })
+  @ApiBadRequestResponse({ description: 'Validasi gagal' })
+  @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @Roles(['user'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  async isBought(
+    @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
+    @Request() request: RequestWithUser,
+  ) {
+    const userId = request.user?.id as string;
+    const data = await this.bookUseCase.isBought(userId, id);
+    const responseOk: HttpOkDto<boolean> = {
+      message: 'Data berhasil didapatkan',
       data,
     };
 

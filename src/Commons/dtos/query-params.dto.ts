@@ -18,7 +18,7 @@ export class QueryParams {
   @ApiPropertyOptional({ example: 'title:asc' })
   sort: string;
 
-  @ApiPropertyOptional({ example: 'frankenstein' })
+  @ApiPropertyOptional()
   search: string;
 
   @ApiPropertyOptional({ enum: ['title', 'category', 'author'] })
@@ -29,11 +29,17 @@ export class BookQueryParams extends QueryParams {
   @ApiPropertyOptional({ example: 100 })
   minPrice: number;
 
-  @ApiPropertyOptional({ example: 1000 })
+  @ApiPropertyOptional({ example: 100000 })
   maxPrice: number;
 }
 
-export class OrderQueryParams extends QueryParams {
+export class OrderQueryParams {
+  @ApiProperty({ example: 1 })
+  page: number;
+
+  @ApiProperty({ example: 10 })
+  limit: number;
+
   @ApiPropertyOptional({
     enum: ['pending', 'completed'],
   })

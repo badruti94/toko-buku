@@ -58,7 +58,7 @@ CREATE TABLE wishlists(
 
 CREATE TABLE orders(
     id uuid DEFAULT gen_random_uuid(),
-    total_price INTEGER,
+    total_payment INTEGER,
     payment_number TEXT,
     expired_at timestamptz,
     payment_status VARCHAR(255),

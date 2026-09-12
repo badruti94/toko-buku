@@ -149,3 +149,22 @@ export class BookDetailResponseDto {
   })
   data: BookResult;
 }
+
+export class IsBoughtResponseDto {
+  @ApiProperty({ example: 'Data berhasil diperoleh' })
+  message: string;
+
+  @ApiProperty({ example: true })
+  data: boolean;
+}
+
+export class BookUrlResponseDto {
+  @ApiProperty({ example: 'Data berhasil diperoleh' })
+  message: string;
+
+  @ApiProperty({
+    example:
+      'https://ppujuvnkosgqyeajbcfe.supabase.co/storage/v1/object/public/files/uploads/1789117665347-pg928-images-3.epub',
+  })
+  data: string;
+}

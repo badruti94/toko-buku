@@ -25,6 +25,8 @@ import { BookTypeOrmEntity } from './Infrastructures/entities/book.entity';
 import { BookModule } from './Infrastructures/modules/book.module';
 import { WishlistTypeOrmEntity } from './Infrastructures/entities/wishlist.entity';
 import { WishlistModule } from './Infrastructures/modules/wishlist.module';
+import { OrderModule } from './Infrastructures/modules/order.module';
+import { OrderTypeOrmEntity } from './Infrastructures/entities/order.entity';
 
 @Module({
   imports: [
@@ -77,6 +79,7 @@ import { WishlistModule } from './Infrastructures/modules/wishlist.module';
           AuthorTypeOrmEntity,
           BookTypeOrmEntity,
           WishlistTypeOrmEntity,
+          OrderTypeOrmEntity,
         ],
       }),
     }),
@@ -100,6 +103,7 @@ import { WishlistModule } from './Infrastructures/modules/wishlist.module';
     AuthorModule,
     BookModule,
     WishlistModule,
+    OrderModule,
   ],
   providers: [
     {
