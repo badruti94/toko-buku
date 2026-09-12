@@ -106,7 +106,6 @@ export class CategoryController {
   @Delete(':id')
   @ApiOperation({ summary: 'Menghapus kategori' })
   @ApiBearerAuth('JWT-auth')
-  @ApiParam({ name: 'id', example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9' })
   @ApiOkResponse({ type: CategoryResponseDto })
   @ApiNotFoundResponse({ description: 'Data tidak ditemukan' })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })

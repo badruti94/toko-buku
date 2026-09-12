@@ -29,6 +29,7 @@ async function bootstrap() {
     .addTag('Category', 'Endpoint terkait kategori')
     .addTag('Author', 'Endpoint terkait author')
     .addTag('Book', 'Endpoint terkait buku')
+    .addTag('Wishlist', 'Endpoint terkait wishlist')
     .addTag('File', 'Endpoint terkait file')
     .addTag('System', 'Endpoint terkait system')
     .addBearerAuth(
