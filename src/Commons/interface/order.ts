@@ -1,5 +1,6 @@
 export interface OrderResult {
   id: string;
+  book_id: string;
   title: string;
   price: number;
   total_payment: number;

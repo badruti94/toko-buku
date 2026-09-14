@@ -80,8 +80,9 @@ export class OrderDetailResponseDto {
 
   @ApiProperty({
     example: {
-      id: '',
-      title: '',
+      id: 'a4ac5372-1bbd-4535-881d-25d894914159',
+      book_id: 'c40ddaf3-d06a-4cc1-b7ea-8409fac9ba4e',
+      title: 'Strategi Bisnis Digital Vol. 4',
       price: 90000,
       total_payment: 100000,
       payment_number:

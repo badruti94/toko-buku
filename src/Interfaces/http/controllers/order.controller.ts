@@ -16,6 +16,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -100,7 +101,8 @@ export class OrderController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Mengambil detai order' })
+  @ApiOperation({ summary: 'Mengambil detail order' })
+  @ApiParam({ name: 'id', example: 'a4ac5372-1bbd-4535-881d-25d894914159' })
   @ApiOkResponse({ type: OrderDetailResponseDto })
   @ApiBearerAuth('JWT-auth')
   @ApiBadRequestResponse({ description: 'Validasi gagal' })

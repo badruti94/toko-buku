@@ -57,6 +57,7 @@ export class OrderRepository extends AbstractOrderRepository {
   async getOrderDetail(id: string): Promise<OrderResult> {
     const sql = `SELECT 
         o.id,
+        b.id as book_id,
         b.title,
         b.price,
         o.total_payment,
