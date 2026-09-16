@@ -25,6 +25,21 @@ export class AuthorResponseDto {
   data: Author;
 }
 
+export class AuthorsResponseDto {
+  @ApiProperty({ example: 'Data berhasil diperoleh' })
+  message: string;
+
+  @ApiProperty({
+    example: [
+      {
+        id: 'e3d52a00-da5d-40c4-bb3c-557b594565f9',
+        name: 'Mary Wollstonecraft Shelley',
+      },
+    ],
+  })
+  data: Author[];
+}
+
 export class AuthorPaginationResponseDto {
   @ApiProperty({ example: 'Daftar author berhasil didapatkan' })
   message: string;

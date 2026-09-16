@@ -25,6 +25,7 @@ import { HttpOkDto } from 'src/Aplications/dto';
 import {
   AuthorPaginationResponseDto,
   AuthorResponseDto,
+  AuthorsResponseDto,
   CreateAuthorDto,
   UpdateAuthorDto,
 } from 'src/Aplications/dto/author.dto';
@@ -78,6 +79,20 @@ export class AuthorController {
   ) {
     const data = await this.authorUseCase.getAllAuthors(query);
     const responseOk: HttpOkDto<PaginationResult<Author>> = {
+      message: 'Daftar author berhasil didapatkan',
+      data,
+    };
+
+    return responseOk;
+  }
+
+  @Get('get-all')
+  @ApiOperation({ summary: 'Melihat daftar author tanpa pagination' })
+  @ApiOkResponse({ type: AuthorsResponseDto })
+  @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  async getAllAuthorsNoPagination() {
+    const data = await this.authorUseCase.getAllAuthorsNoPagination();
+    const responseOk: HttpOkDto<Author[]> = {
       message: 'Daftar author berhasil didapatkan',
       data,
     };

@@ -19,6 +19,10 @@ export class AuthorUseCase {
     return await this.authorRepository.get(query);
   }
 
+  async getAllAuthorsNoPagination() {
+    return await this.authorRepository.getAll();
+  }
+
   async updateAuthor(id: string, authorDto: UpdateAuthorDto) {
     const author = new Author();
     Object.assign(author, authorDto);

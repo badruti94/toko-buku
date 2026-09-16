@@ -21,6 +21,10 @@ export class AuthorRepository extends AbstractAuthorRepository {
     return await this.authorModel.save(author);
   }
 
+  async getAll(): Promise<Author[]> {
+    return await this.authorModel.find({ order: { name: 'asc' } });
+  }
+
   async get(query: PaginationQueryParams): Promise<PaginationResult<Author>> {
     const sql = `SELECT * FROM authors`;
     const countSql = `SELECT COUNT(*)::int as count FROM authors`;
