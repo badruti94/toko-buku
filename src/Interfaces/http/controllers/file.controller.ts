@@ -50,7 +50,9 @@ export class FileController {
       new ParseFilePipe({
         validators: [
           new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }),
-          // new FileTypeValidator({ fileType: /(jpg|jpeg|png|webp|epub+zip)$/ }),
+          new FileTypeValidator({
+            fileType: /(image\/.*|application\/epub\+zip)$/,
+          }),
         ],
       }),
     )
@@ -87,7 +89,9 @@ export class FileController {
       new ParseFilePipe({
         validators: [
           new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }),
-          new FileTypeValidator({ fileType: /(jpg|jpeg|png|webp)$/ }),
+          new FileTypeValidator({
+            fileType: /(image\/.*|application\/epub\+zip)$/,
+          }),
         ],
       }),
     )
