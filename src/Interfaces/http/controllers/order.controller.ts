@@ -22,6 +22,7 @@ import {
 import { SkipThrottle } from '@nestjs/throttler';
 import { HttpOkDto } from 'src/Aplications/dto';
 import {
+  BoughtBookResponseDto,
   CreateOrderDto,
   CreateOrderResponseDto,
   OrderDetailResponseDto,
@@ -31,14 +32,18 @@ import {
 import { WebhookPaymentDto } from 'src/Aplications/dto/webhook.dto';
 import { OrderUseCase } from 'src/Aplications/use_case/order.usecase';
 import { Roles } from 'src/Commons/decorators/roles.decorator';
-import { OrderQueryParams } from 'src/Commons/dtos/query-params.dto';
+import {
+  OrderQueryParams,
+  PaginationQueryParams,
+} from 'src/Commons/dtos/query-params.dto';
 import type { RequestWithUser } from 'src/Commons/interface/auth';
+import { BooksResult } from 'src/Commons/interface/book';
 import { OrderResult, OrdersResult } from 'src/Commons/interface/order';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
 import { JwtAuthGuard } from 'src/Interfaces/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/Interfaces/guards/roles.guard';
 import { ZodValidationPipe } from 'src/Interfaces/pipes/zod-validation.pipe';
-import { IdParamsSchema } from 'src/Interfaces/validations';
+import { IdParamsSchema, paginationSchema } from 'src/Interfaces/validations';
 import {
   createOrderSchema,
   ordersQuerySchema,
@@ -94,6 +99,28 @@ export class OrderController {
 
     const responseOk: HttpOkDto<PaginationResult<OrdersResult>> = {
       message: 'Daftar order berhasil didapatkan',
+      data,
+    };
+
+    return responseOk;
+  }
+
+  @Get('bought-book')
+  @ApiOperation({ summary: 'Mendapatkan daftar buku yang telah dibeli' })
+  @ApiBearerAuth('JWT-auth')
+  @ApiOkResponse({ type: BoughtBookResponseDto })
+  @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @UseGuards(JwtAuthGuard)
+  async getBoughtBook(
+    @Query(new ZodValidationPipe(paginationSchema))
+    query: PaginationQueryParams,
+    @Request() request: RequestWithUser,
+  ) {
+    const userId = request.user?.id as string;
+
+    const data = await this.orderUseCase.getBoughtBook(userId, query);
+    const responseOk: HttpOkDto<PaginationResult<BooksResult>> = {
+      message: 'Daftar buku yang telah dibeli berhasil didapatkan',
       data,
     };
 

@@ -1,8 +1,12 @@
 import { EntityManager } from 'typeorm';
 import { Order } from '../entities/order.entity';
 import { OrderResult, OrdersResult } from 'src/Commons/interface/order';
-import { OrderQueryParams } from 'src/Commons/dtos/query-params.dto';
+import {
+  OrderQueryParams,
+  PaginationQueryParams,
+} from 'src/Commons/dtos/query-params.dto';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
+import { BooksResult } from 'src/Commons/interface/book';
 
 export abstract class AbstractOrderRepository {
   abstract createWithTransaction(
@@ -22,4 +26,8 @@ export abstract class AbstractOrderRepository {
     query: OrderQueryParams,
   ): Promise<PaginationResult<OrdersResult>>;
   abstract isBought(userId: string, bookId: string): Promise<boolean>;
+  abstract getBoughtBook(
+    userId: string,
+    query: PaginationQueryParams,
+  ): Promise<PaginationResult<BooksResult>>;
 }

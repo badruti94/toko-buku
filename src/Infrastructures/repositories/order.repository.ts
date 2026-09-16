@@ -5,9 +5,13 @@ import { OrderTypeOrmEntity } from '../entities/order.entity';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { Order } from 'src/Domains/entities/order.entity';
 import { OrderResult, OrdersResult } from 'src/Commons/interface/order';
-import { OrderQueryParams } from 'src/Commons/dtos/query-params.dto';
+import {
+  OrderQueryParams,
+  PaginationQueryParams,
+} from 'src/Commons/dtos/query-params.dto';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
 import { buildListQuery } from 'src/Commons/helpers/query.helper';
+import { BooksResult } from 'src/Commons/interface/book';
 
 @Injectable()
 export class OrderRepository extends AbstractOrderRepository {
@@ -162,5 +166,86 @@ export class OrderRepository extends AbstractOrderRepository {
       book_id: bookId,
       payment_status: 'completed',
     });
+  }
+
+  async getBoughtBook(
+    userId: string,
+    query: PaginationQueryParams,
+  ): Promise<PaginationResult<BooksResult>> {
+    const sql = `
+        SELECT
+        b.id, b.title, b.price, b.cover_url,
+        c.name as category, a.name as author
+        FROM orders o
+        JOIN books b ON o.book_id = b.id
+        JOIN categories c ON b.category_id = c.id
+        JOIN authors a ON b.author_id = a.id
+    `;
+    const countSql = `
+      SELECT
+      COUNT(*)::int AS count
+      FROM orders o
+      JOIN books b ON o.book_id = b.id
+      JOIN categories c ON b.category_id = c.id
+      JOIN authors a ON b.author_id = a.id
+    `;
+
+    const { itemsSql, finalCountSql, page, limit, replacements } =
+      buildListQuery({
+        baseSql: sql,
+        countSql,
+        page: query.page,
+        limit: query.limit,
+        sort: 'created_at:desc',
+        sortMap: {
+          created_at: 'o.created_at',
+        },
+        filters: {
+          user_id: userId,
+          payment_status: 'completed',
+        },
+        filterHandlers: {
+          user_id: (value: string) => ({
+            sql: 'o.user_id = :user_id',
+            replacements: { user_id: value },
+          }),
+          payment_status: (value: string) => ({
+            sql: 'o.payment_status = :payment_status',
+            replacements: { payment_status: value },
+          }),
+        },
+      });
+
+    const [escapedQuery, parameters] =
+      this.dataSource.driver.escapeQueryWithParameters(itemsSql, replacements);
+    const books = await this.orderModel.query<BooksResult[]>(
+      escapedQuery,
+      parameters,
+    );
+
+    const [escapedQueryCount, parametersCount] =
+      this.dataSource.driver.escapeQueryWithParameters(
+        finalCountSql,
+        replacements,
+      );
+    const countRow = await this.orderModel.query<{ count: number }[]>(
+      escapedQueryCount,
+      parametersCount,
+    );
+
+    const totalItems = countRow[0]?.count;
+    const totalPages = Math.ceil(totalItems / limit);
+
+    const pagination: PaginationResult<BooksResult> = {
+      items: books,
+      meta: {
+        page,
+        limit,
+        totalItems,
+        totalPages,
+      },
+    };
+
+    return pagination;
   }
 }

@@ -18,7 +18,7 @@ export class CategoryRepository extends AbstractCategoryRepository {
   }
 
   async get(): Promise<Category[]> {
-    return await this.userModel.find();
+    return await this.userModel.find({ order: { name: 'ASC' } });
   }
 
   async getById(id: string): Promise<Category | null> {

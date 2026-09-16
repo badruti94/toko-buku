@@ -23,6 +23,10 @@ export class BookUseCase {
     return await this.bookRepository.get(query);
   }
 
+  async getBookById(id: string) {
+    return await this.bookRepository.getById(id);
+  }
+
   async getBookDetail(id: string) {
     return await this.bookRepository.getDetailById(id);
   }

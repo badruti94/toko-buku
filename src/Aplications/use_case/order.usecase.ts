@@ -7,7 +7,10 @@ import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 import { Logger } from 'winston';
 import { CreateOrderDto } from '../dto/order.dto';
 import { Order } from 'src/Domains/entities/order.entity';
-import { OrderQueryParams } from 'src/Commons/dtos/query-params.dto';
+import {
+  OrderQueryParams,
+  PaginationQueryParams,
+} from 'src/Commons/dtos/query-params.dto';
 import { WebhookPaymentDto } from '../dto/webhook.dto';
 
 @Injectable()
@@ -98,5 +101,9 @@ export class OrderUseCase {
     this.socket.sendOrderDetail(order.user_id, 'Pembayaran berhasil');
 
     return { message: 'success' };
+  }
+
+  async getBoughtBook(userId: string, query: PaginationQueryParams) {
+    return await this.orderRepository.getBoughtBook(userId, query);
   }
 }

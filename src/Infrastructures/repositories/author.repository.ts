@@ -31,9 +31,9 @@ export class AuthorRepository extends AbstractAuthorRepository {
         countSql,
         page: query.page,
         limit: query.limit,
-        sort: 'created_at:desc',
+        sort: 'name:asc',
         sortMap: {
-          created_at: 'created_at',
+          name: 'name',
         },
       });
 

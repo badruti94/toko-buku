@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { BooksResult } from 'src/Commons/interface/book';
 import type { OrderResult, OrdersResult } from 'src/Commons/interface/order';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
 
@@ -37,14 +38,6 @@ export class StatusResponseDto {
   };
 }
 
-// export interface OrdersResult {
-//   id: string;
-//   title: string;
-//   total_payment: number;
-//   payment_status?: string | null;
-//   created_at: string;
-// }
-
 export class OrderPaginationResponseDto {
   @ApiProperty({ example: 'Daftar order berhasil didapatkan' })
   message: string;
@@ -65,15 +58,6 @@ export class OrderPaginationResponseDto {
   data: PaginationResult<OrdersResult>;
 }
 
-// export interface OrderResult {
-//   id: string;
-//   title: string;
-//   price: number;
-//   total_payment: number;
-//   payment_number: string;
-//   expired_at: string;
-//   payment_status?: string | null;
-// }
 export class OrderDetailResponseDto {
   @ApiProperty({ example: 'Mengambil detail pesanan berdasarkan ID' })
   message: string;
@@ -82,7 +66,7 @@ export class OrderDetailResponseDto {
     example: {
       id: 'a4ac5372-1bbd-4535-881d-25d894914159',
       book_id: 'c40ddaf3-d06a-4cc1-b7ea-8409fac9ba4e',
-      title: 'Strategi Bisnis Digital Vol. 4',
+      title: '',
       price: 90000,
       total_payment: 100000,
       payment_number:
@@ -92,4 +76,26 @@ export class OrderDetailResponseDto {
     },
   })
   data: OrderResult;
+}
+export class BoughtBookResponseDto {
+  @ApiProperty({ example: 'Data berhasil didapatkan' })
+  message: string;
+
+  @ApiProperty({
+    example: {
+      items: [
+        {
+          id: 'e3d52a00-da5d-40c4-bb3c-557b594565f9',
+          title: 'Frankenstein',
+          price: 100,
+          cover_url:
+            'https://ppujuvnkosgqyeajbcfe.supabase.co/storage/v1/object/public/files/uploads/1789070195021-Screenshot%20from%202026-09-02%2001-01-58.png',
+          author: 'Mary Wollstonecraft Shelley',
+          category: 'Technology',
+        },
+      ],
+      meta: { page: 1, limit: 10, totalItems: 10, totalPages: 10 },
+    },
+  })
+  data: PaginationResult<BooksResult>;
 }

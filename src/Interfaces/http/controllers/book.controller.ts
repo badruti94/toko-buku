@@ -205,4 +205,27 @@ export class BookController {
 
     return responseOk;
   }
+
+  @Get(':id/edit')
+  @ApiOperation({ summary: 'Mendapatkan buku untuk kebutuhan edit' })
+  @ApiParam({ name: 'id', example: 'e3d52a00-da5d-40c4-bb3c-557b594565f9' })
+  @ApiBearerAuth('JWT-auth')
+  @ApiOkResponse({
+    type: BookResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Validasi gagal' })
+  @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  async getForEdit(
+    @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
+  ) {
+    const data = await this.bookUseCase.getBookById(id);
+    const responseOk: HttpOkDto<Book | null> = {
+      message: 'Berhasil mendapatkan buku',
+      data,
+    };
+
+    return responseOk;
+  }
 }
