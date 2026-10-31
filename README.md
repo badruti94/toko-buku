@@ -3,7 +3,7 @@
 Backend API untuk toko buku digital: katalog buku, penulis, kategori, wishlist, dan order dengan pembayaran lewat webhook.
 
 > **Status: proyek portofolio / belajar, bukan aplikasi produksi.**
-> Repo ini hanya berisi backend API. Tidak ada frontend di repo ini.
+> Repo ini hanya berisi backend API. Frontend ada di repo https://github.com/badruti94/toko-buku-fe.
 > Alur pembayaran ditulis sebagai integrasi webhook, tetapi penyedia pembayaran yang dipakai saat pengembangan sudah tidak aktif. Kode order, webhook, dan pengecekan pembelian tetap bisa dibaca dan diuji secara lokal dengan data dummy.
 > Sampel data buku yang dipakai saat pengembangan berasal dari buku domain publik (misalnya dari Project Gutenberg), bukan katalog toko yang sebenarnya.
 
