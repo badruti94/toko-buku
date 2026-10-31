@@ -23,8 +23,6 @@ async function bootstrap() {
     .setDescription('Dokumentasi REST API menggunakan NestJS dan OpenAPI')
     .setVersion('1.0.0')
     .addServer('http://localhost:3000', 'Local Development Server')
-    .addServer('https://staging-api.nest-arch.com', 'Staging Test Server')
-    .addServer('https://api.nest-arch.com', 'Production Server')
     .addTag('Auth', 'Endpoin untuk registrasi dan autentikasi')
     .addTag('Category', 'Endpoint terkait kategori')
     .addTag('Author', 'Endpoint terkait author')

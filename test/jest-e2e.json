@@ -1,13 +1,14 @@
 {
   "moduleNameMapper": {
-      "^src/(.*)$": "<rootDir>/$1"
+      "^src/(.*)$": "<rootDir>/../src/$1"
   },
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
   "transform": {
-    "^.+\\.(t|j)s$": "ts-jest"
+    "^.+\\.[tj]s$": ["ts-jest", { "allowJs": true, "module": "commonjs", "target": "ES2022" }]
   },
+  "transformIgnorePatterns": ["node_modules/(?!@nestjs/axios/)"],
   "verbose": true
 }
