@@ -1,0 +1,51 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { AuthorUseCase } from '../author.usecase';
+import { AbstractAuthorRepository } from 'src/Domains/repositories/author.repository';
+import { CreateAuthorDto } from 'src/Aplications/dto/author.dto';
+
+describe('AuthorUseCase', () => {
+  const mockAuthorRepository = {
+    create: jest.fn(),
+    get: jest.fn(),
+    getAll: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+  };
+
+  let usecase: AuthorUseCase;
+  let authorRepository: typeof mockAuthorRepository;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        AuthorUseCase,
+        {
+          provide: AbstractAuthorRepository,
+          useValue: mockAuthorRepository,
+        },
+      ],
+    }).compile();
+
+    usecase = module.get<AuthorUseCase>(AuthorUseCase);
+    authorRepository = module.get(AbstractAuthorRepository);
+  });
+
+  describe('createAuthor', () => {
+    it('should create author', async () => {
+      // Arrange
+      const payload = {
+        name: 'Tere Liey',
+      };
+      const author = new CreateAuthorDto();
+      Object.assign(author, payload);
+
+      authorRepository.create.mockResolvedValue(author);
+
+      // Action
+      const result = await usecase.createAuthor(author);
+
+      // Assert
+      expect(result).toStrictEqual(author);
+    });
+  });
+});
