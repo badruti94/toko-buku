@@ -2,6 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthorUseCase } from '../author.usecase';
 import { AbstractAuthorRepository } from 'src/Domains/repositories/author.repository';
 import { CreateAuthorDto } from 'src/Aplications/dto/author.dto';
+import { PaginationResult } from 'src/Commons/results/pagination.result';
+import { Author } from 'src/Domains/entities/author.entity';
+import { PaginationQueryParams } from 'src/Commons/dtos/query-params.dto';
 
 describe('AuthorUseCase', () => {
   const mockAuthorRepository = {
@@ -46,6 +49,38 @@ describe('AuthorUseCase', () => {
 
       // Assert
       expect(result).toStrictEqual(author);
+    });
+  });
+
+  describe('getAllAuthors', () => {
+    it('should get all authors', async () => {
+      // Arrange
+      const payload: PaginationQueryParams = {
+        page: 1,
+        limit: 10,
+      };
+
+      const authors: PaginationResult<Author> = {
+        meta: {
+          page: 1,
+          limit: 10,
+          totalPages: 2,
+          totalItems: 10,
+        },
+        items: [
+          {
+            id: 'author-123',
+            name: 'Tere Liey',
+          },
+        ],
+      };
+      authorRepository.get.mockResolvedValue(authors);
+
+      // Action
+      const result = await usecase.getAllAuthors(payload);
+
+      // Assert
+      expect(result).toStrictEqual(authors);
     });
   });
 });
