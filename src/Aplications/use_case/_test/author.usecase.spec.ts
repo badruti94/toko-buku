@@ -83,4 +83,23 @@ describe('AuthorUseCase', () => {
       expect(result).toStrictEqual(authors);
     });
   });
+
+  describe('getAllAuthorsNoPagination', () => {
+    it('should get all authors', async () => {
+      // Arrange
+      const authors: Author[] = [
+        {
+          id: 'author-123',
+          name: 'Tere Liey',
+        },
+      ];
+      authorRepository.getAll.mockResolvedValue(authors);
+
+      // Action
+      const result = await usecase.getAllAuthorsNoPagination();
+
+      // Assert
+      expect(result).toStrictEqual(authors);
+    });
+  });
 });
