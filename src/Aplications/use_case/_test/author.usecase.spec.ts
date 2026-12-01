@@ -1,7 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthorUseCase } from '../author.usecase';
 import { AbstractAuthorRepository } from 'src/Domains/repositories/author.repository';
-import { CreateAuthorDto } from 'src/Aplications/dto/author.dto';
+import {
+  CreateAuthorDto,
+  UpdateAuthorDto,
+} from 'src/Aplications/dto/author.dto';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
 import { Author } from 'src/Domains/entities/author.entity';
 import { PaginationQueryParams } from 'src/Commons/dtos/query-params.dto';
@@ -100,6 +103,27 @@ describe('AuthorUseCase', () => {
 
       // Assert
       expect(result).toStrictEqual(authors);
+    });
+  });
+
+  describe('updateAuthor', () => {
+    it('should update author', async () => {
+      // Arrange
+      const id = 'author-123';
+      const authorDto: UpdateAuthorDto = {
+        name: 'Tere Liey edit',
+      };
+      const author: Author = {
+        id,
+        name: 'Tere Liey edit',
+      };
+      authorRepository.update.mockResolvedValue(author);
+
+      // Action
+      const result = await usecase.updateAuthor(id, authorDto);
+
+      // Assert
+      expect(result).toStrictEqual(author);
     });
   });
 });
