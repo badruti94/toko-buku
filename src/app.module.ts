@@ -72,6 +72,7 @@ import { OrderTypeOrmEntity } from './Infrastructures/entities/order.entity';
         username: configService.get<string>('DB_USER'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_NAME'),
+        ssl: configService.get<boolean>('DB_USE_SSL', false),
         entities: [
           UserTypeOrmEntity,
           RefreshTypeOrmEntity,
@@ -90,9 +91,16 @@ import { OrderTypeOrmEntity } from './Infrastructures/entities/order.entity';
       useFactory: (configService: ConfigService) => {
         const host = configService.get<string>('REDIS_HOST', 'localhost');
         const port = configService.get<number>('REDIS_PORT', 6379);
+        const username = configService.get<string>('REDIS_USERNAME', '');
+        const password = configService.get<string>('REDIS_PASSWORD', '');
+        const useSsl = configService.get<boolean>('REDIS_USE_SSL', false);
 
         return {
-          stores: [new KeyvRedis(`redis://${host}:${port}`)],
+          stores: [
+            new KeyvRedis(
+              `${useSsl ? 'rediss' : 'redis'}://${username}:${password}@${host}:${port}`,
+            ),
+          ],
         };
       },
     }),
