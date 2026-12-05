@@ -28,10 +28,18 @@ export class EventsGatewaySocket
   }
 
   async handleConnection(client: Socket): Promise<void> {
-    this.logger.info(`Client terhubung: ${client.id}`);
+    const authUserId = (
+      client.handshake.auth as { userId?: string } | undefined
+    )?.userId;
 
-    const userId = client.handshake.headers.user_id as string;
-    await client.join(`user:${userId}`);
+    if (!authUserId) {
+      this.logger.warn(`Koneksi tanpa userId ditolak: ${client.id}`);
+      client.disconnect(true);
+      return;
+    }
+
+    this.logger.info(`Client terhubung: ${client.id} (user:${authUserId})`);
+    await client.join(`user:${authUserId}`);
   }
 
   sendOrderDetail(userId: string, message: string): void {
