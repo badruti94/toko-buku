@@ -108,8 +108,10 @@ export class WishlistController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   async deleteWishlist(
     @Param('book_id', new ZodValidationPipe(IdParamsSchema)) bookId: string,
+    @Request() request: RequestWithUser,
   ) {
-    const data = await this.wishlistUseCase.delete(bookId);
+    const userId = request.user?.id as string;
+    const data = await this.wishlistUseCase.delete(userId, bookId);
     const responseOk: HttpOkDto<Wishlist | null> = {
       message: 'Wishlist berhasil dihapus',
       data,

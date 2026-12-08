@@ -3,8 +3,16 @@ import { z } from 'zod/v3';
 const PAYMENT_STATUS_FIELDS = ['pending', 'completed'];
 
 export const createOrderSchema = z.object({
-  amount: z.number().nonnegative(),
   book_id: z.string().uuid(),
+});
+
+export const webhookPaymentSchema = z.object({
+  order_id: z.string().uuid(),
+  amount: z.number().nonnegative().optional(),
+  project: z.string().optional(),
+  status: z.string().optional(),
+  payment_method: z.string().optional(),
+  completed_at: z.string().optional(),
 });
 
 export const ordersQuerySchema = z.object({

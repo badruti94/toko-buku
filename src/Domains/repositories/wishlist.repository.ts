@@ -9,7 +9,10 @@ export abstract class AbstractWishlistRepository {
     userId: string,
     query: PaginationQueryParams,
   ): Promise<PaginationResult<BooksResult>>;
-  abstract getByBookId(bookId: string): Promise<Wishlist | null>;
-  abstract delete(bookId: string): Promise<Wishlist | null>;
+  abstract getByBookId(
+    userId: string,
+    bookId: string,
+  ): Promise<Wishlist | null>;
+  abstract delete(userId: string, bookId: string): Promise<Wishlist | null>;
   abstract isWishlist(userId: string, bookId: string): Promise<boolean>;
 }

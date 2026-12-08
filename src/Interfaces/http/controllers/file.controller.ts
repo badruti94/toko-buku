@@ -6,11 +6,13 @@ import {
   Post,
   UploadedFile,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
@@ -24,6 +26,9 @@ import {
   FilesResponseDto,
 } from 'src/Aplications/dto/file.dto';
 import { FileUseCase } from 'src/Aplications/use_case/file.usecase';
+import { Roles } from 'src/Commons/decorators/roles.decorator';
+import { JwtAuthGuard } from 'src/Interfaces/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/Interfaces/guards/roles.guard';
 
 @ApiTags('File')
 @Controller('file')
@@ -44,6 +49,9 @@ export class FileController {
   @ApiCreatedResponse({ type: FileResponseDto })
   @ApiBadRequestResponse({ description: 'Validasi gagal' })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @ApiBearerAuth('JWT-auth')
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadFile(
     @UploadedFile(
@@ -83,6 +91,9 @@ export class FileController {
   @ApiCreatedResponse({ type: FilesResponseDto })
   @ApiBadRequestResponse({ description: 'Validasi gagal' })
   @ApiInternalServerErrorResponse({ description: 'Ada kesalahan di server' })
+  @ApiBearerAuth('JWT-auth')
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @UseInterceptors(FilesInterceptor('files'))
   async uploadFiles(
     @UploadedFiles(

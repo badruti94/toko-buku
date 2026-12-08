@@ -82,8 +82,8 @@ export class WishlistRepository extends AbstractWishlistRepository {
       parametersCount,
     );
 
-    const totalItems = countRow[0]?.count;
-    const totalPages = Math.ceil(totalItems / limit);
+    const totalItems = Number(countRow[0]?.count ?? 0);
+    const totalPages = limit > 0 ? Math.ceil(totalItems / limit) : 0;
 
     const pagination: PaginationResult<BooksResult> = {
       items: books,
@@ -98,15 +98,21 @@ export class WishlistRepository extends AbstractWishlistRepository {
     return pagination;
   }
 
-  async getByBookId(bookId: string): Promise<Wishlist | null> {
-    const wishlist = await this.wishlistModel.findOneBy({ book_id: bookId });
+  async getByBookId(userId: string, bookId: string): Promise<Wishlist | null> {
+    const wishlist = await this.wishlistModel.findOneBy({
+      user_id: userId,
+      book_id: bookId,
+    });
     if (!wishlist) throw new NotFoundException('wishlist tidak ditemukan');
     return wishlist;
   }
 
-  async delete(bookId: string): Promise<Wishlist | null> {
-    const wishlist = await this.getByBookId(bookId);
-    const deleted = await this.wishlistModel.delete({ book_id: bookId });
+  async delete(userId: string, bookId: string): Promise<Wishlist | null> {
+    const wishlist = await this.getByBookId(userId, bookId);
+    const deleted = await this.wishlistModel.delete({
+      user_id: userId,
+      book_id: bookId,
+    });
     if (!deleted.affected)
       throw new NotFoundException('wishlist tidak ditemukan');
 

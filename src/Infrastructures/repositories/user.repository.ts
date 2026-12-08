@@ -46,6 +46,7 @@ export class UserRepository extends AbstractUserRepository {
     user.password = passwordHash;
 
     const updated = await this.userModel.update({ email }, user);
-    if (!updated.affected) throw new Error('password gagal diperbarui');
+    if (!updated.affected)
+      throw new NotFoundException('Pengguna tidak ditemukan');
   }
 }

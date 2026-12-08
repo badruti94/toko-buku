@@ -139,8 +139,7 @@ export class BookRepository extends AbstractBookRepository {
 
   async update(id: string, book: Book): Promise<Book | null> {
     const updated = await this.bookModel.update({ id }, book);
-    if (!updated.affected)
-      throw new NotFoundException('author tidak ditemukan');
+    if (!updated.affected) throw new NotFoundException('Buku tidak ditemukan');
 
     return await this.getById(id);
   }
@@ -149,8 +148,7 @@ export class BookRepository extends AbstractBookRepository {
     const book = await this.getById(id);
 
     const deleted = await this.bookModel.delete({ id });
-    if (!deleted.affected)
-      throw new NotFoundException('author tidak ditemukan');
+    if (!deleted.affected) throw new NotFoundException('Buku tidak ditemukan');
 
     return book;
   }

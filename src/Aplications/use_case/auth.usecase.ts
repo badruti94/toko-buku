@@ -1,7 +1,13 @@
+import { randomUUID } from 'crypto';
+import { firstValueFrom, timeout } from 'rxjs';
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
+  Logger,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { AbstractUserRepository } from 'src/Domains/repositories/user.repository';
@@ -39,12 +45,59 @@ export class AuthUseCase {
     @Inject('OTP_SERVICE') private readonly client: ClientProxy,
   ) {}
 
+  private readonly otpAttemptLimit = 5;
+
+  private readonly logger = new Logger(AuthUseCase.name);
+  private readonly otpAttemptTtl = 15 * 60 * 1000;
+  private readonly otpSentLimit = 5;
+  private readonly otpSendTtl = 60 * 60 * 1000;
+
+  private otpLockedMessage() {
+    return 'terlalu banyak percobaan OTP yang salah, minta kode baru beberapa saat lagi';
+  }
+
+  private async makeSureOtpIsNotLocked(email: string): Promise<void> {
+    const count =
+      Number(await this.cacheManager.get<number>(`otp:failed:${email}`)) || 0;
+    if (count >= this.otpAttemptLimit)
+      throw new HttpException(
+        this.otpLockedMessage(),
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+  }
+
+  private async recordWrongOtp(email: string): Promise<void> {
+    const key = `otp:failed:${email}`;
+    const count = (Number(await this.cacheManager.get<number>(key)) || 0) + 1;
+    await this.cacheManager.set(key, count, this.otpAttemptTtl);
+    if (count >= this.otpAttemptLimit)
+      throw new HttpException(
+        this.otpLockedMessage(),
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+  }
+
+  private async clearWrongOtp(email: string): Promise<void> {
+    await this.cacheManager.del(`otp:failed:${email}`);
+  }
+
+  private async countOtpSent(email: string): Promise<void> {
+    const key = `otp:sent:${email}`;
+    const count = (Number(await this.cacheManager.get<number>(key)) || 0) + 1;
+    if (count > this.otpSentLimit)
+      throw new HttpException(
+        'permintaan OTP untuk email ini terlalu sering, coba lagi nanti',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    await this.cacheManager.set(key, count, this.otpSendTtl);
+  }
+
   generateToken(user: User) {
     return this.jwtService.sign({ sub: user.id, role: user.role });
   }
-  genererateRefreshToken(user: User) {
+  genererateRefreshToken(owner: { id: string; role: string }) {
     return this.jwtService.sign(
-      { sub: user.id, role: user.role },
+      { sub: owner.id, role: owner.role, jti: randomUUID() },
       {
         secret: this.configService.get<string>('REFRESH_TOKEN_SECRET'),
         expiresIn: this.configService.get<StringValue>(
@@ -55,10 +108,37 @@ export class AuthUseCase {
     );
   }
 
+  private refreshTokenExpired(refreshToken: string): Date {
+    const payload = this.jwtService.decode<{ exp?: number } | null>(
+      refreshToken,
+    );
+
+    if (payload?.exp) return new Date(payload.exp * 1000);
+    return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  }
+
+  private async sentOtpToQueue(email: string, otp: string): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.client.emit('otp.email', { email, otp }).pipe(timeout(3000)),
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'penyebab tidak diketahui';
+      this.logger.error(
+        `Gagal mengirim OTP ke queue untuk ${email}: ${message}`,
+      );
+      throw new ServiceUnavailableException(
+        'Gagal mengirim OTP, coba lagi beberapa saat lagi',
+      );
+    }
+  }
+
   async register(registerDto: RegisterDto) {
     const user = new User();
     Object.assign(user, registerDto);
 
+    await this.countOtpSent(registerDto.email);
     await this.userRepository.verifyUserByEmail(registerDto.email);
     user.password = this.passwordHash.hash(user.password);
     user.role = 'user';
@@ -72,8 +152,9 @@ export class AuthUseCase {
       },
       5 * 60 * 1000,
     );
+    await this.clearWrongOtp(user.email);
 
-    this.client.emit('otp.email', { email: user.email, otp });
+    await this.sentOtpToQueue(user.email, otp);
     return { message: 'OTP Sent. Please check email' };
   }
 
@@ -84,7 +165,14 @@ export class AuthUseCase {
     const token = this.generateToken(user);
     const refreshToken = this.genererateRefreshToken(user);
 
-    await this.refreshRepository.add(refreshToken);
+    await this.refreshRepository.add(
+      refreshToken,
+      this.refreshTokenExpired(refreshToken),
+    );
+
+    void Promise.resolve()
+      .then(() => this.refreshRepository.deleteExpired())
+      .catch(() => undefined);
 
     const loginReponseDto = new LoginResponseDto({
       ...user,
@@ -95,12 +183,12 @@ export class AuthUseCase {
   }
 
   async refresh(refreshDto: RefreshDto) {
+    const oldToken = refreshDto.refreshToken;
+
     let payload: JwtPayload;
     try {
-      await this.refreshRepository.verify(refreshDto.refreshToken);
-
       const secret = this.configService.get<string>('REFRESH_TOKEN_SECRET');
-      payload = this.jwtService.verify(refreshDto.refreshToken, {
+      payload = this.jwtService.verify(oldToken, {
         secret,
       });
     } catch (error) {
@@ -108,26 +196,48 @@ export class AuthUseCase {
         error instanceof Error ? error.message : 'Invalid refresh token';
       throw new UnauthorizedException('Invalid refresh token', errorMessage);
     }
+
+    await this.refreshRepository.verify(oldToken);
+
     const token = this.jwtService.sign({
       sub: payload.sub,
       role: payload.role,
     });
-    return { token };
+
+    await this.refreshRepository.delete(oldToken);
+
+    const refreshToken = this.genererateRefreshToken({
+      id: payload.sub,
+      role: payload.role,
+    });
+    await this.refreshRepository.add(
+      refreshToken,
+      this.refreshTokenExpired(refreshToken),
+    );
+
+    return { token, refreshToken };
   }
 
   async verifyRegister(verifyRegisterDto: VerifyRegisterDto) {
+    await this.makeSureOtpIsNotLocked(verifyRegisterDto.email);
+
     const data = await this.cacheManager.get<{ user: User; otp: string }>(
       `otp:register:${verifyRegisterDto.email}`,
     );
-    if (data?.otp !== verifyRegisterDto.otp)
+    if (data?.otp !== verifyRegisterDto.otp) {
+      await this.recordWrongOtp(verifyRegisterDto.email);
       throw new UnauthorizedException('wrong otp');
+    }
     await this.cacheManager.del(`otp:register:${verifyRegisterDto.email}`);
+    await this.clearWrongOtp(verifyRegisterDto.email);
 
     const user = await this.userRepository.create(data.user);
     return new VerifyRegisterResponseDto(user);
   }
 
   async requestForgotPassword(forgetPasswordDto: ForgetPasswordDto) {
+    await this.countOtpSent(forgetPasswordDto.email);
+
     const user = await this.userRepository.getByEmail(forgetPasswordDto.email);
     const otp = generateOtp();
     await this.cacheManager.set(
@@ -135,19 +245,24 @@ export class AuthUseCase {
       { otp },
       5 * 60 * 1000,
     );
+    await this.clearWrongOtp(user.email);
 
-    this.client.emit('otp.email', { email: user.email, otp });
+    await this.sentOtpToQueue(user.email, otp);
     return { message: 'OTP Sent. Please check email' };
   }
 
   async resetPassword(resetPassword: ResetPasswordDto) {
+    await this.makeSureOtpIsNotLocked(resetPassword.email);
+
     const data = await this.cacheManager.get<{ otp: string }>(
       `otp:forgot:${resetPassword.email}`,
     );
     if (!data) throw new UnauthorizedException('OTP expired or invalid');
 
-    if (data.otp !== resetPassword.otp)
+    if (data.otp !== resetPassword.otp) {
+      await this.recordWrongOtp(resetPassword.email);
       throw new BadRequestException('Invalid OTP');
+    }
 
     const passwordHash = this.passwordHash.hash(resetPassword.new_password);
     await this.userRepository.updatePasswordByEmail(
@@ -155,6 +270,7 @@ export class AuthUseCase {
       passwordHash,
     );
     await this.cacheManager.del(`otp:forgot:${resetPassword.email}`);
+    await this.clearWrongOtp(resetPassword.email);
 
     return { message: 'Password updated successfully' };
   }

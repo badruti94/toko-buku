@@ -4,8 +4,6 @@ import type { OrderResult, OrdersResult } from 'src/Commons/interface/order';
 import { PaginationResult } from 'src/Commons/results/pagination.result';
 
 export class CreateOrderDto {
-  @ApiProperty({ example: 90000 })
-  amount: number;
   @ApiProperty({ example: '50bad21d-2fae-43e5-a95e-2eeca8d8d21f' })
   book_id: string;
 }

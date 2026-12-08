@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers as NestHeaders,
   Param,
   Post,
   Query,
@@ -19,7 +20,6 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { SkipThrottle } from '@nestjs/throttler';
 import { HttpOkDto } from 'src/Aplications/dto';
 import {
   BoughtBookResponseDto,
@@ -47,6 +47,7 @@ import { IdParamsSchema, paginationSchema } from 'src/Interfaces/validations';
 import {
   createOrderSchema,
   ordersQuerySchema,
+  webhookPaymentSchema,
 } from 'src/Interfaces/validations/order.validation';
 
 @ApiTags('Order')
@@ -139,8 +140,10 @@ export class OrderController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   async getOrderDetail(
     @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
+    @Request() request: RequestWithUser,
   ) {
-    const data = await this.orderUseCase.getOrderDetailById(id);
+    const userId = request.user?.id as string;
+    const data = await this.orderUseCase.getOrderDetailById(id, userId);
     const responseOk: HttpOkDto<OrderResult> = {
       message: 'Data order berhasil didapatkan',
       data,
@@ -160,8 +163,10 @@ export class OrderController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   async getStatus(
     @Param('id', new ZodValidationPipe(IdParamsSchema)) id: string,
+    @Request() request: RequestWithUser,
   ) {
-    const data = await this.orderUseCase.getStatus(id);
+    const userId = request.user?.id as string;
+    const data = await this.orderUseCase.getStatus(id, userId);
 
     const responseOk: HttpOkDto<{ paymentStatus: string | undefined }> = {
       message: 'Status berhasil didapatkan',
@@ -170,10 +175,16 @@ export class OrderController {
     return responseOk;
   }
 
-  @SkipThrottle({ short: true, medium: true, long: true })
   @Post('webhook/payment')
-  async webhookPayment(@Body() webhookDto: WebhookPaymentDto) {
-    const result = await this.orderUseCase.sendStatus(webhookDto);
+  @ApiOperation({ summary: 'Webhook pembayaran dari payment gateway' })
+  @ApiOkResponse({ description: 'Webhook diterima' })
+  @ApiBadRequestResponse({ description: 'Validasi gagal' })
+  async webhookPayment(
+    @Body(new ZodValidationPipe(webhookPaymentSchema))
+    webhookDto: WebhookPaymentDto,
+    @NestHeaders('x-webhook-secret') signature?: string,
+  ) {
+    const result = await this.orderUseCase.sendStatus(webhookDto, signature);
 
     const responseOk: HttpOkDto<null> = {
       message: result.message,

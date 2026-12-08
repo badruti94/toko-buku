@@ -144,8 +144,8 @@ export class OrderRepository extends AbstractOrderRepository {
       parametersCount,
     );
 
-    const totalItems = countRow[0]?.count;
-    const totalPages = Math.ceil(totalItems / limit);
+    const totalItems = Number(countRow[0]?.count ?? 0);
+    const totalPages = limit > 0 ? Math.ceil(totalItems / limit) : 0;
 
     const pagination: PaginationResult<OrdersResult> = {
       items: orders,
