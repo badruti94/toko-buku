@@ -7,6 +7,24 @@ Backend API untuk toko buku digital: katalog buku, penulis, kategori, wishlist, 
 > Alur pembayaran ditulis sebagai integrasi webhook, tetapi penyedia pembayaran yang dipakai saat pengembangan sudah tidak aktif. Kode order, webhook, dan pengecekan pembelian tetap bisa dibaca dan diuji secara lokal dengan data dummy.
 > Sampel data buku yang dipakai saat pengembangan berasal dari buku domain publik (misalnya dari Project Gutenberg), bukan katalog toko yang sebenarnya.
 
+## Demo live
+
+| Bagian | URL |
+| --- | --- |
+| Frontend (Vercel) | https://toko-buku-fe.vercel.app/ |
+| Backend yang dipakai demo | https://toko-buku.sapaai.prod.page |
+| Payment simulator | https://payment-simulator-toko-buku-2.vercel.app/ |
+| Halaman portofolio | https://badruti94.github.io/ |
+
+Catatan demo:
+
+- Backend di-hosting di blitz.cloud dan ikut tidur kalau tidak ada trafik. Request pertama
+  setelah idle bisa lambat atau membalas `503` sampai halamannya dibuka di browser.
+- Pembayaran di demo memakai payment simulator sendiri (repo `payment-simulator-toko-buku-2`)
+  lewat `PAYMENT_SIMULATOR_URL`; simulator itu meniru API QRIS + webhook penyedia asli yang
+  sudah tidak aktif, jadi alur order -> QR -> webhook tetap bisa dijalankan utuh.
+
+
 ## Fitur utama
 
 - **Auth:** register, verifikasi register, login, refresh token, lupa password, reset password, logout. Autentikasi JWT dengan Passport, password di-hash dengan bcrypt, dan guard berbasis role (`admin` / `user`).
