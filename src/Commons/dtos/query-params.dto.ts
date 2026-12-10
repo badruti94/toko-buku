@@ -31,6 +31,9 @@ export class BookQueryParams extends QueryParams {
 
   @ApiPropertyOptional({ example: 100000 })
   maxPrice: number;
+
+  @ApiPropertyOptional({ example: '4fce85da-a396-4935-af81-ef5ba72a9132' })
+  category_id: string;
 }
 
 export class OrderQueryParams {

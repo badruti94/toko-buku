@@ -69,6 +69,7 @@ export class BookRepository extends AbstractBookRepository {
         filters: {
           minPrice: query.minPrice,
           maxPrice: query.maxPrice,
+          category_id: query.category_id,
         },
         filterHandlers: {
           minPrice: (value: number) => ({
@@ -78,6 +79,10 @@ export class BookRepository extends AbstractBookRepository {
           maxPrice: (value: number) => ({
             sql: 'price <= :maxPrice',
             replacements: { maxPrice: value },
+          }),
+          category_id: (value: string) => ({
+            sql: 'category_id = :category_id',
+            replacements: { category_id: value },
           }),
         },
       });

@@ -47,4 +47,5 @@ export const booksQuerySchema = z.object({
     ),
   minPrice: z.coerce.number().nonnegative().optional(),
   maxPrice: z.coerce.number().nonnegative().optional(),
+  category_id: z.coerce.string().uuid().optional(),
 });
